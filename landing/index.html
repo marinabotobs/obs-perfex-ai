@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Helpdesk — WhatsApp + PerfexCRM</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f0f0f; color: #f0f0f0; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      background: linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 50%, #16213e 100%);
+      padding: 40px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(0,200,150,0.08) 0%, transparent 70%);
+    }
+    .badge {
+      background: rgba(0,200,150,0.15);
+      border: 1px solid rgba(0,200,150,0.3);
+      color: #00c896;
+      padding: 6px 18px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.15;
+      max-width: 800px;
+      margin-bottom: 24px;
+    }
+    .hero h1 span { color: #00c896; }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: #aaa;
+      max-width: 600px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+    .cta-group { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+    .btn-primary {
+      background: #00c896;
+      color: #0f0f0f;
+      padding: 16px 36px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: opacity .2s;
+    }
+    .btn-primary:hover { opacity: .85; }
+    .btn-secondary {
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #f0f0f0;
+      padding: 16px 36px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: background .2s;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.07); }
+
+    /* DEMO FLOW */
+    .flow-section {
+      padding: 100px 20px;
+      text-align: center;
+      background: #111;
+    }
+    .section-label {
+      color: #00c896;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .flow-section h2 {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 60px;
+    }
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0;
+      max-width: 900px;
+      margin: 0 auto 60px;
+    }
+    .flow-step {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 24px 20px;
+      width: 160px;
+      text-align: center;
+    }
+    .flow-step .icon { font-size: 2rem; margin-bottom: 12px; }
+    .flow-step .label { font-size: 13px; color: #aaa; line-height: 1.4; }
+    .flow-step .label strong { display: block; color: #f0f0f0; font-size: 14px; margin-bottom: 4px; }
+    .flow-arrow {
+      font-size: 1.5rem;
+      color: #00c896;
+      padding: 0 8px;
+    }
+
+    /* DEMO CHAT */
+    .demo-chat {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .chat-header {
+      background: #25d366;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chat-header .avatar {
+      width: 38px; height: 38px;
+      background: #128c7e;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .chat-header .info { color: #fff; }
+    .chat-header .info strong { display: block; font-size: 14px; }
+    .chat-header .info span { font-size: 12px; opacity: .85; }
+    .chat-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .bubble {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .bubble.incoming {
+      background: #2a2a2a;
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+    }
+    .bubble.outgoing {
+      background: #005c4b;
+      align-self: flex-end;
+      border-bottom-right-radius: 2px;
+    }
+    .bubble .time { font-size: 11px; color: #888; margin-top: 4px; text-align: right; }
+    .ticket-badge {
+      background: rgba(0,200,150,0.1);
+      border: 1px solid rgba(0,200,150,0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #00c896;
+      margin: 0 20px 20px;
+    }
+    .ticket-badge strong { display: block; margin-bottom: 4px; }
+
+    /* FEATURES */
+    .features {
+      padding: 100px 20px;
+      background: #0f0f0f;
+      text-align: center;
+    }
+    .features h2 {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 60px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .feature-card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 32px 28px;
+      text-align: left;
+      transition: border-color .2s;
+    }
+    .feature-card:hover { border-color: #00c896; }
+    .feature-card .icon { font-size: 2rem; margin-bottom: 16px; }
+    .feature-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p { color: #888; font-size: 14px; line-height: 1.6; }
+
+    /* PRICING */
+    .pricing {
+      padding: 100px 20px;
+      background: #111;
+      text-align: center;
+    }
+    .pricing h2 {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .pricing > p { color: #888; margin-bottom: 60px; }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      max-width: 900px;
+      margin: 0 auto 40px;
+    }
+    .plan {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 36px 28px;
+      text-align: left;
+      position: relative;
+    }
+    .plan.popular {
+      border-color: #00c896;
+    }
+    .plan.popular::before {
+      content: 'ΔΗΜΟΦΙΛΕΣ';
+      position: absolute;
+      top: -12px; left: 50%;
+      transform: translateX(-50%);
+      background: #00c896;
+      color: #0f0f0f;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 100px;
+      letter-spacing: 1px;
+    }
+    .plan h3 { font-size: 1rem; font-weight: 600; color: #888; margin-bottom: 8px; }
+    .plan .price { font-size: 2rem; font-weight: 800; margin-bottom: 4px; }
+    .plan .price span { font-size: 1rem; font-weight: 400; color: #888; }
+    .plan .setup { font-size: 13px; color: #666; margin-bottom: 24px; }
+    .plan ul { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .plan ul li { font-size: 14px; color: #bbb; display: flex; gap: 8px; }
+    .plan ul li::before { content: '✓'; color: #00c896; font-weight: 700; }
+    .plan .btn-plan {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      transition: opacity .2s;
+    }
+    .plan.popular .btn-plan { background: #00c896; color: #0f0f0f; }
+    .plan:not(.popular) .btn-plan { border: 1px solid #333; color: #f0f0f0; }
+    .plan .btn-plan:hover { opacity: .85; }
+    .agency-note {
+      background: rgba(0,200,150,0.05);
+      border: 1px solid rgba(0,200,150,0.15);
+      border-radius: 12px;
+      padding: 20px 28px;
+      max-width: 600px;
+      margin: 0 auto;
+      font-size: 14px;
+      color: #aaa;
+      line-height: 1.6;
+    }
+    .agency-note strong { color: #00c896; }
+
+    /* CTA BOTTOM */
+    .cta-bottom {
+      padding: 100px 20px;
+      text-align: center;
+      background: linear-gradient(135deg, #0f0f0f, #1a1a2e);
+    }
+    .cta-bottom h2 {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .cta-bottom p { color: #888; margin-bottom: 40px; font-size: 1.1rem; }
+
+    /* FOOTER */
+    footer {
+      padding: 32px 20px;
+      text-align: center;
+      color: #444;
+      font-size: 13px;
+      border-top: 1px solid #1a1a1a;
+    }
+
+    @media (max-width: 600px) {
+      .flow-arrow { display: none; }
+      .flow-step { width: 130px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">🤖 AI-Powered Support</div>
+  <h1>Κάθε WhatsApp μήνυμα γίνεται <span>ticket σε δευτερόλεπτα</span></h1>
+  <p>Αυτόματο AI triage, δημιουργία ticket στο PerfexCRM και personalized απάντηση στον πελάτη — χωρίς χειροκίνητη δουλειά.</p>
+  <div class="cta-group">
+    <a href="#demo" class="btn-primary">Δες το Demo →</a>
+    <a href="#pricing" class="btn-secondary">Δες τιμές</a>
+  </div>
+</section>
+
+<!-- FLOW -->
+<section class="flow-section" id="demo">
+  <div class="section-label">Πώς λειτουργεί</div>
+  <h2>Από WhatsApp σε ticket σε &lt;5 δευτερόλεπτα</h2>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="icon">💬</div>
+      <div class="label"><strong>WhatsApp</strong>Ο πελάτης στέλνει μήνυμα</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">🧠</div>
+      <div class="label"><strong>AI Triage</strong>Urgent / Normal / Spam + Sentiment</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">🎫</div>
+      <div class="label"><strong>PerfexCRM</strong>Ticket με priority + category</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">✉️</div>
+      <div class="label"><strong>Personalized Reply</strong>Ο πελάτης νιώθει ότι τον άκουσαν</div>
+    </div>
+  </div>
+
+  <!-- Demo chat -->
+  <div class="demo-chat">
+    <div class="chat-header">
+      <div class="avatar">🏢</div>
+      <div class="info">
+        <strong>Support DMA</strong>
+        <span>online</span>
+      </div>
+    </div>
+    <div class="chat-body">
+      <div class="bubble incoming">
+        Αυτό είναι απαράδεκτο! Δεν μου απαντάτε εδώ και 3 μέρες, είμαι αγανακτισμένη!
+        <div class="time">14:32</div>
+      </div>
+      <div class="bubble outgoing">
+        Καταλαβαίνουμε πόσο σημαντικό είναι αυτό για σένα. Το θέμα σου έχει χαρακτηριστεί ως <strong>επείγον</strong> και ένας εκπρόσωπός μας θα επικοινωνήσει μαζί σου εντός <strong>30 λεπτών</strong>.
+        <div class="time">14:32 ✓✓</div>
+      </div>
+    </div>
+    <div class="ticket-badge">
+      <strong>🎫 Ticket #1042 δημιουργήθηκε αυτόματα</strong>
+      Priority: CRITICAL · Category: complaint · Assigned: Support Team
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="section-label">Features</div>
+  <h2>Όλα όσα χρειάζεσαι, έτοιμα</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="icon">🧠</div>
+      <h3>AI Triage</h3>
+      <p>Κατηγοριοποίηση urgent/normal/spam με sentiment analysis. Κανένα επείγον δεν χάνεται.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">💬</div>
+      <h3>WhatsApp Integration</h3>
+      <p>Εισερχόμενα μηνύματα γίνονται tickets αυτόματα. Ο πελάτης παίρνει άμεση personalized απάντηση.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🎫</div>
+      <h3>PerfexCRM Sync</h3>
+      <p>Ticket δημιουργείται με σωστό priority, category και tags. Zero manual entry.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🔔</div>
+      <h3>Slack / Email Alerts</h3>
+      <p>Η ομάδα σου ειδοποιείται άμεσα για urgent tickets μέσω Slack ή email.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🚫</div>
+      <h3>Spam Filter</h3>
+      <p>Αυτόματο φιλτράρισμα spam μηνυμάτων. Καμία περιττή ειδοποίηση.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">⚡</div>
+      <h3>Setup σε 5 μέρες</h3>
+      <p>Από παραγγελία ως live integration σε 5 εργάσιμες. Χωρίς κόπο από την πλευρά σου.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-label">Τιμολόγηση</div>
+  <h2>Απλές τιμές, μεγάλη αξία</h2>
+  <p>Setup fee + μηνιαία συνδρομή. Ακύρωση οποτεδήποτε.</p>
+  <div class="pricing-grid">
+    <div class="plan">
+      <h3>Starter</h3>
+      <div class="price">€79<span>/μήνα</span></div>
+      <div class="setup">+ €500 setup</div>
+      <ul>
+        <li>WhatsApp → PerfexCRM</li>
+        <li>AI triage (basic)</li>
+        <li>Spam filter</li>
+        <li>Email notifications</li>
+        <li>Support 24h</li>
+      </ul>
+      <a href="#contact" class="btn-plan">Ξεκινήστε</a>
+    </div>
+    <div class="plan popular">
+      <h3>Business</h3>
+      <div class="price">€199<span>/μήνα</span></div>
+      <div class="setup">+ €1.200 setup</div>
+      <ul>
+        <li>Όλα του Starter</li>
+        <li>AI triage + sentiment</li>
+        <li>Personalized replies</li>
+        <li>Slack integration</li>
+        <li>Custom branding</li>
+        <li>Priority support</li>
+      </ul>
+      <a href="#contact" class="btn-plan">Ξεκινήστε</a>
+    </div>
+    <div class="plan">
+      <h3>Enterprise</h3>
+      <div class="price">€399<span>/μήνα</span></div>
+      <div class="setup">+ €2.500 setup</div>
+      <ul>
+        <li>Όλα του Business</li>
+        <li>Custom AI training</li>
+        <li>SLA guarantee</li>
+        <li>Dedicated support</li>
+        <li>Reporting dashboard</li>
+        <li>Multi-channel</li>
+      </ul>
+      <a href="#contact" class="btn-plan">Επικοινωνήστε</a>
+    </div>
+  </div>
+  <div class="agency-note">
+    🤝 <strong>Agency Reseller Program</strong> — Φέρε δικούς σου πελάτες και κέρδισε <strong>30% margin</strong> σε κάθε πώληση. White-label διαθέσιμο.
+  </div>
+</section>
+
+<!-- CTA BOTTOM -->
+<section class="cta-bottom" id="contact">
+  <h2>Έτοιμος να ξεκινήσεις;</h2>
+  <p>Δες live demo σε 15 λεπτά — χωρίς δέσμευση.</p>
+  <div class="cta-group">
+    <a href="https://wa.me/306982400332?text=Θέλω+demo+για+το+AI+Helpdesk" class="btn-primary">📱 Στείλε μήνυμα στο WhatsApp</a>
+  </div>
+</section>
+
+<footer>
+  © 2026 DMA · AI-Powered Support Solutions
+</footer>
+
+</body>
+</html>
