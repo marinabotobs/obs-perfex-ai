@@ -51,7 +51,18 @@ def ai_triage(message: str, sender_name: str = "πελάτης") -> TriageResult
     billing_keywords = ["τιμολόγιο", "πληρωμή", "invoice", "χρέωση", "payment"]
     technical_keywords = ["σφάλμα", "error", "bug", "δεν ανοίγει", "πρόβλημα", "τεχνικό"]
 
-    msg_lower = message.lower()
+    import unicodedata
+    def strip_accents(s):
+        return ''.join(c for c in unicodedata.normalize('NFD', s) if unicodedata.category(c) != 'Mn')
+
+    msg_lower = strip_accents(message.lower())
+
+    # Strip accents from keyword lists too
+    urgent_keywords = [strip_accents(k) for k in urgent_keywords]
+    spam_keywords = [strip_accents(k) for k in spam_keywords]
+    complaint_keywords = [strip_accents(k) for k in complaint_keywords]
+    billing_keywords = [strip_accents(k) for k in billing_keywords]
+    technical_keywords = [strip_accents(k) for k in technical_keywords]
 
     # Priority detection
     if any(k in msg_lower for k in spam_keywords):
